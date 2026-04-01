@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>NEBULA CHESS · Космический разум</title>
+    <!-- Google Fonts + Orbitron для футуристики -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,500;14..32,700;14..32,800&family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 30% 40%, #03050b, #010003 90%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* галактическая анимация звезд */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: radial-gradient(2px 2px at 20% 30%, #fff, rgba(0,0,0,0)),
+                              radial-gradient(1px 1px at 60% 70%, #f0f, rgba(0,0,0,0)),
+                              radial-gradient(3px 2px at 85% 15%, #0ff, rgba(0,0,0,0));
+            background-size: 200px 200px, 180px 180px, 240px 240px;
+            background-repeat: repeat;
+            opacity: 0.35;
+            pointer-events: none;
+            animation: starDrift 120s linear infinite;
+        }
+
+        @keyframes starDrift {
+            0% { background-position: 0 0, 0 0, 0 0; }
+            100% { background-position: 400px 400px, -300px 200px, 200px -300px; }
+        }
+
+        /* главный хаб — левитирующий кристалл */
+        .nebula-core {
+            position: relative;
+            z-index: 20;
+            width: 100%;
+            max-width: 1600px;
+            background: rgba(6, 12, 28, 0.55);
+            backdrop-filter: blur(24px) saturate(200%);
+            border-radius: 4rem;
+            border: 1px solid rgba(0, 255, 255, 0.4);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 255, 210, 0.3) inset, 0 0 40px rgba(0, 180, 255, 0.2);
+            padding: 2rem;
+            transition: all 0.4s ease;
+        }
+
+        /* заголовок — киберпанк */
+        .cosmic-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid rgba(0, 255, 200, 0.4);
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .hologram {
+            width: 64px;
+            height: 64px;
+            background: linear-gradient(135deg, #00ffff22, #ff00ff22);
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.4rem;
+            color: #0ff;
+            text-shadow: 0 0 12px #0ff, 0 0 5px #f0f;
+            border: 1px solid cyan;
+            box-shadow: 0 0 18px #0ff8;
+            backdrop-filter: blur(4px);
+        }
+
+        .title-glow {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #aaffff, #5f9eff, #c084fc);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: 3px;
+        }
+
+        .phase-indicator {
+            background: #0a0e1ae0;
+            border-radius: 60px;
+            padding: 0.8rem 2rem;
+            border: 1px solid #0ff8;
+            box-shadow: 0 0 20px #0ff4;
+            font-weight: 600;
+            backdrop-filter: blur(5px);
+        }
+
+        .phase-text {
+            color: #bbf0ff;
+            font-size: 1.2rem;
+        }
+
+        .phase-value {
+            color: #0ff;
+            font-weight: 800;
+            font-size: 1.5rem;
+            margin-left: 0.7rem;
+            font-family: monospace;
+            text-shadow: 0 0 6px cyan;
+        }
+
+        /* 2 колонки с неоновой сеткой */
+        .quantum-layout {
+            display: grid;
+            grid-template-columns: 1fr 340px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 980px) {
+            .quantum-layout { grid-template-columns: 1fr; }
+        }
+
+        /* арена доски — голографическая */
+        .arena {
+            background: rgba(0, 5, 15, 0.6);
+            border-radius: 3rem;
+            padding: 1.5rem;
+            border: 1px solid #2affc0;
+            backdrop-filter: blur(12px);
+        }
+
+        .arena-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            align-items: baseline;
+        }
+
+        .enemy-title {
+            font-family: 'Orbitron';
+            background: #0a142ee0;
+            padding: 0.5rem 1.5rem;
+            border-radius: 2rem;
+            color: #0ff;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-left: 3px solid magenta;
+        }
+
+        .chrono-pulse {
+            font-family: 'Orbitron';
+            font-size: 2rem;
+            background: #00000060;
+            padding: 0.3rem 1.2rem;
+            border-radius: 3rem;
+            letter-spacing: 3px;
+            color: #0ff;
+            text-shadow: 0 0 6px #0ff;
+            border: 1px solid cyan;
+        }
+
+        /* доска с эффектом голограммы */
+        .hyperboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            aspect-ratio: 1 / 1;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 2px #0ff5 inset, 0 0 0 6px #1a2a3f;
+        }
+
+        .cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(28px, 6vw, 62px);
+            cursor: pointer;
+            transition: all 0.12s linear;
+            text-shadow: 0 0 5px rgba(0,0,0,0.8);
+            font-weight: 500;
+            backdrop-filter: brightness(1.02);
+        }
+
+        /* темная/светлая клетки с кибер-текстурой */
+        .cell-dark {
+            background: radial-gradient(circle at 30% 35%, #0f212e, #04161f);
+            border: 1px solid #2affb030;
+        }
+        .cell-light {
+            background: radial-gradient(circle at 70% 60%, #275a6b, #103a44);
+            border: 1px solid #7fffd030;
+        }
+
+        .cell-selected {
+            box-shadow: inset 0 0 0 4px #ff66ff, 0 0 30px 5px #ff44ff;
+            z-index: 15;
+            transform: scale(1.02);
+            background: radial-gradient(circle at center, #a0f0ff, #2f7a8c);
+        }
+
+        .cell-legal {
+            background: radial-gradient(circle at center, #6effb0 15%, #2cbc7a 90%) !important;
+            box-shadow: inset 0 0 0 2px #ffffaa, 0 0 20px #b5ffcf;
+            filter: drop-shadow(0 0 8px #00ffaa);
+        }
+
+        .cell-check {
+            box-shadow: inset 0 0 0 6px #ff3366, 0 0 30px #ff0066;
+            animation: glitchCheck 0.5s infinite alternate;
+        }
+
+        @keyframes glitchCheck {
+            from { text-shadow: 0 0 3px red; box-shadow: inset 0 0 0 5px #ff4477; }
+            to { text-shadow: 0 0 12px #ff0022; box-shadow: inset 0 0 0 9px #ff6688; }
+        }
+
+        /* правый блок — нейросеть и инфо */
+        .neural-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.8rem;
+        }
+
+        .mind-stats {
+            background: rgba(0, 20, 25, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 2.5rem;
+            padding: 1.5rem;
+            border: 1px solid #0ff7;
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            color: #bbf5ff;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .ai-badge {
+            background: #0ff2;
+            border-radius: 30px;
+            padding: 0.3rem 1rem;
+            color: #0ff;
+        }
+
+        .rating-bar {
+            background: #0a1a1f;
+            border-radius: 2rem;
+            height: 12px;
+            overflow: hidden;
+            margin: 0.6rem 0;
+        }
+
+        .rating-fill {
+            width: 72%;
+            height: 100%;
+            background: linear-gradient(90deg, #0ff, #f0f);
+            border-radius: 2rem;
+        }
+
+        /* лента событий вселенной */
+        .event-feed {
+            background: #010b10aa;
+            border-radius: 2rem;
+            padding: 1.4rem;
+            border: 1px solid magenta;
+            height: 280px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feed-title {
+            font-weight: 700;
+            color: cyan;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 12px;
+        }
+
+        .feed-messages {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 0.85rem;
+            padding-right: 6px;
+        }
+
+        .feed-item {
+            background: #1e3b4780;
+            border-radius: 2rem;
+            padding: 10px 14px;
+            border-left: 4px solid #0ff;
+            color: #d5fcff;
+            animation: fadeSlide 0.2s ease;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateX(12px);}
+            to { opacity: 1; transform: translateX(0);}
+        }
+
+        /* панель управления */
+        .quantum-controls {
+            display: flex;
+            gap: 1.2rem;
+            justify-content: center;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .cyber-btn {
+            background: #05151ce0;
+            backdrop-filter: blur(8px);
+            border: 1px solid #0ff;
+            padding: 0.9rem 2rem;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #eef;
+            display: inline-flex;
+            gap: 12px;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.07s linear;
+            box-shadow: 0 6px 0 #001f22;
+        }
+
+        .cyber-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #001f22;
+        }
+
+        .btn-primary {
+            background: linear-gradient(95deg, #0ff3, #f0f3);
+            border-color: #fff;
+            color: #000;
+            font-weight: 800;
+            text-shadow: none;
+        }
+
+        .footer-cosmic {
+            text-align: center;
+            margin-top: 2rem;
+            color: #5f9ea0;
+            font-size: 0.8rem;
+            border-top: 1px dashed cyan;
+            padding-top: 1.2rem;
+        }
+
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: #02121b; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #0ff; border-radius: 10px; }
+    </style>
+</head>
+<body>
+<div class="nebula-core">
+    <div class="cosmic-header">
+        <div class="logo-area">
+            <div class="hologram"><i class="fas fa-brain"></i></div>
+            <div class="title-glow">✦ NEBULA MIND ✦</div>
+        </div>
+        <div class="phase-indicator">
+            <span class="phase-text"><i class="fas fa-saturn"></i>  Энерго-ход </span>
+            <span class="phase-value" id="turnLabel">ВОСХОДЯЩИЕ</span>
+        </div>
+    </div>
+
+    <div class="quantum-layout">
+        <!-- голографическая доска -->
+        <div class="arena">
+            <div class="arena-header">
+                <div class="enemy-title"><i class="fas fa-robot"></i>  ИИ: «НЕЙРО-ДРАКОН»  ||  ELO 2170</div>
+                <div class="chrono-pulse" id="chronoClock">05:00</div>
+            </div>
+            <div class="hyperboard" id="hyperboard"></div>
+        </div>
+
+        <!-- правый блок с лором и логом -->
+        <div class="neural-panel">
+            <div class="mind-stats">
+                <div class="stat-header">
+                    <span><i class="fas fa-chart-line"></i> Глубина расчёта</span>
+                    <span class="ai-badge">DEEP 7</span>
+                </div>
+                <div class="rating-bar"><div class="rating-fill" style="width: 88%;"></div></div>
+                <div class="stat-header" style="margin-top: 12px;">
+                    <span><i class="fas fa-dragon"></i> Агрессивность бота</span>
+                    <span>94%</span>
+                </div>
+                <div class="rating-bar"><div class="rating-fill" style="width: 94%; background: linear-gradient(90deg,#f0f,#ff44aa);"></div></div>
+                <div style="margin-top: 12px; color:#aff; font-size:0.8rem;"><i class="fas fa-infinity"></i> Адаптивная тактика · хаотичный гамбит</div>
+            </div>
+            <div class="event-feed">
+                <div class="feed-title"><i class="fas fa-newspaper"></i> ХРОНИКИ ВСЕЛЕННОЙ</div>
+                <div class="feed-messages" id="eventLog">
+                    <div class="feed-item">⚡ Нейросеть активирована. Партия начинается.</div>
+                    <div class="feed-item">🌀 Ваш ход — белые кристаллы.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="quantum-controls">
+        <button class="cyber-btn" id="btnReset"><i class="fas fa-sync-alt"></i> Перезагрузка вселенной</button>
+        <button class="cyber-btn" id="btnSurrender"><i class="fas fa-skull"></i> Капитуляция</button>
+        <button class="cyber-btn btn-primary" id="btnOfferDraw"><i class="fas fa-hand-peace"></i> Предложить ничью</button>
+    </div>
+    <div class="footer-cosmic">
+        <i class="fas fa-charging-station"></i>  Квантовые шахматы · ИИ с непредсказуемой душой · Мат / пат распознавание
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- ИНИЦИАЛИЗАЦИЯ ИГРЫ С ПОЛНОЙ ЛОГИКОЙ (шах, мат, пат, легальные ходы) ----------
+        let board = [];
+        let turn = 'w';        // w - игрок (белые), b - бот
+        let gameActive = true;
+        let selectedRow = -1, selectedCol = -1;
+        let currentLegalMoves = [];
+        let checkSquare = null; // координаты короля под шахом
+        let moveCount = 0;
+
+        // Символы для отображения (кибер-стиль)
+        function getSymbol(piece){
+            const map = {
+                'k':'♚','q':'♛','r':'♜','b':'♝','n':'♞','p':'♟',
+                'K':'♔','Q':'♕','R':'♖','B':'♗','N':'♘','P':'♙'
+            };
+            return map[piece] || '';
+        }
+
+        // начальная расстановка
+        function initBoardState(){
+            board = [
+                ['r','n','b','q','k','b','n','r'],
+                ['p','p','p','p','p','p','p','p'],
+                ['','','','','','','',''],
+                ['','','','','','','',''],
+                ['','','','','','','',''],
+                ['','','','','','','',''],
+                ['P','P','P','P','P','P','P','P'],
+                ['R','N','B','Q','K','B','N','R']
+            ];
+        }
+
+        // псевдо-легальные ходы (без проверки шаха)
+        function getPseudoMoves(row, col){
+            const piece = board[row][col];
+            if(!piece) return [];
+            const color = piece === piece.toUpperCase() ? 'w' : 'b';
+            const p = piece.toLowerCase();
+            let moves = [];
+
+            // пешка
+            if(p === 'p'){
+                const dir = color === 'w' ? -1 : 1;
+                const startRow = color === 'w' ? 6 : 1;
+                if(row+dir >=0 && row+dir<8 && board[row+dir][col] === '') {
+                    moves.push({row: row+dir, col});
+                    if(row === startRow && board[row+2*dir][col] === '') moves.push({row: row+2*dir, col});
+                }
+                [-1,1].forEach(dc => {
+                    const nc = col+dc;
+                    if(nc>=0 && nc<8 && row+dir>=0 && row+dir<8 && board[row+dir][nc] !== ''){
+                        const targetPiece = board[row+dir][nc];
+                        const targetColor = targetPiece === targetPiece.toUpperCase() ? 'w' : 'b';
+                        if(targetColor !== color) moves.push({row: row+dir, col: nc});
+                    }
+                });
+            }
+            // конь
+            if(p === 'n'){
+                const offsets = [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+                offsets.forEach(([dr,dc])=>{
+                    const nr=row+dr, nc=col+dc;
+                    if(nr>=0 && nr<8 && nc>=0 && nc<8){
+                        if(!board[nr][nc] || (color==='w' && board[nr][nc] !== board[nr][nc].toUpperCase()) || (color==='b' && board[nr][nc] !== board[nr][nc].toLowerCase())) 
+                            moves.push({row:nr, col:nc});
+                    }
+                });
+            }
+            // ладья, слон, ферзь, король
+            const rookDirs = [[1,0],[-1,0],[0,1],[0,-1]];
+            const bishopDirs = [[1,1],[1,-1],[-1,1],[-1,-1]];
+            if(p === 'r' || p === 'q'){
+                rookDirs.forEach(([dr,dc])=>{
+                    for(let i=1;i<8;i++){
+                        const nr=row+dr*i, nc=col+dc*i;
+                        if(nr<0||nr>=8||nc<0||nc>=8) break;
+                        if(!board[nr][nc]) moves.push({row:nr, col:nc});
+                        else{
+                            const targetColor = board[nr][nc] === board[nr][nc].toUpperCase() ? 'w' : 'b';
+                            if(targetColor !== color) moves.push({row:nr, col:nc});
+                            break;
+                        }
+                    }
+                });
+            }
+            if(p === 'b' || p === 'q'){
+                bishopDirs.forEach(([dr,dc])=>{
+                    for(let i=1;i<8;i++){
+                        const nr=row+dr*i, nc=col+dc*i;
+                        if(nr<0||nr>=8||nc<0||nc>=8) break;
+                        if(!board[nr][nc]) moves.push({row:nr, col:nc});
+                        else{
+                            const targetColor = board[nr][nc] === board[nr][nc].toUpperCase() ? 'w' : 'b';
+                            if(targetColor !== color) moves.push({row:nr, col:nc});
+                            break;
+                        }
+                    }
+                });
+            }
+            if(p === 'k'){
+                const kingDirs = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+                kingDirs.forEach(([dr,dc])=>{
+                    const nr=row+dr, nc=col+dc;
+                    if(nr>=0 && nr<8 && nc>=0 && nc<8){
+                        if(!board[nr][nc] || (color==='w' && board[nr][nc] !== board[nr][nc].toUpperCase()) || (color==='b' && board[nr][nc] !== board[nr][nc].toLowerCase()))
+                            moves.push({row:nr, col:nc});
+                    }
+                });
+            }
+            return moves;
+        }
+
+        // поиск короля
+        function findKing(color){
+            const target = color === 'w' ? 'K' : 'k';
+            for(let i=0;i<8;i++) for(let j=0;j<8;j++) if(board[i][j] === target) return {row:i, col:j};
+            return null;
+        }
+
+        // проверка шаха
+        function isInCheck(color){
+            const kingPos = findKing(color);
+            if(!kingPos) return false;
+            const oppColor = color === 'w' ? 'b' : 'w';
+            for(let r=0;r<8;r++){
+                for(let c=0;c<8;c++){
+                    const piece = board[r][c];
+                    if(!piece) continue;
+                    const pcColor = piece === piece.toUpperCase() ? 'w' : 'b';
+                    if(pcColor !== oppColor) continue;
+                    const moves = getPseudoMoves(r,c);
+                    if(moves.some(m => m.row === kingPos.row && m.col === kingPos.col)) return true;
+                }
+            }
+            return false;
+        }
+
+        // легальные ходы для конкретной фигуры
+        function getLegalMoves(row, col){
+            const piece = board[row][col];
+            if(!piece) return [];
+            const color = piece === piece.toUpperCase() ? 'w' : 'b';
+            const pseudo = getPseudoMoves(row,col);
+            const legal = [];
+            for(const mv of pseudo){
+                const captured = board[mv.row][mv.col];
+                board[mv.row][mv.col] = piece;
+                board[row][col] = '';
+                const kingSafe = !isInCheck(color);
+                board[row][col] = piece;
+                board[mv.row][mv.col] = captured;
+                if(kingSafe) legal.push(mv);
+            }
+            return legal;
+        }
+
+        // проверка, есть ли у стороны легальные ходы
+        function hasAnyLegalMove(color){
+            for(let i=0;i<8;i++){
+                for(let j=0;j<8;j++){
+                    const piece = board[i][j];
+                    if(piece){
+                        const pcColor = piece === piece.toUpperCase() ? 'w' : 'b';
+                        if(pcColor === color && getLegalMoves(i,j).length > 0) return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        // выполнить ход
+        function applyMove(fromRow, fromCol, toRow, toCol){
+            const piece = board[fromRow][fromCol];
+            board[toRow][toCol] = piece;
+            board[fromRow][fromCol] = '';
+            // превращение пешки
+            if(piece.toLowerCase() === 'p'){
+                if((piece === 'P' && toRow === 0) || (piece === 'p' && toRow === 7)){
+                    board[toRow][toCol] = piece === 'P' ? 'Q' : 'q';
+                }
+            }
+        }
+
+        // обновление UI и проверка окончания
+        let currentCheckCoord = null;
+        function refreshUI(){
+            const container = document.getElementById('hyperboard');
+            container.innerHTML = '';
+            const kingPos = findKing(turn);
+            currentCheckCoord = (!gameActive || !isInCheck(turn)) ? null : kingPos;
+            for(let r=0;r<8;r++){
+                for(let c=0;c<8;c++){
+                    const cell = document.createElement('div');
+                    cell.className = `cell ${(r+c)%2 === 0 ? 'cell-light' : 'cell-dark'}`;
+                    if(selectedRow === r && selectedCol === c) cell.classList.add('cell-selected');
+                    if(currentLegalMoves.some(m => m.row === r && m.col === c)) cell.classList.add('cell-legal');
+                    if(currentCheckCoord && currentCheckCoord.row === r && currentCheckCoord.col === c) cell.classList.add('cell-check');
+                    const piece = board[r][c];
+                    if(piece) cell.textContent = getSymbol(piece);
+                    cell.dataset.row = r; cell.dataset.col = c;
+                    cell.addEventListener('click', onCellClickHandler);
+                    container.appendChild(cell);
+                }
+            }
+            document.getElementById('turnLabel').innerHTML = (turn === 'w') ? '◈ ВАШ ХОД ◈' : '⚡ ИСКУССТВЕННЫЙ ИНТЕЛЛЕКТ ⚡';
+            if(!gameActive){
+                document.getElementById('turnLabel').innerHTML = '⏚  ПАРТИЯ ЗАВЕРШЕНА ⏚';
+            }
+        }
+
+        // проверка мата/пата после хода и обновление лога
+        function addEventLog(msg){
+            const logDiv = document.getElementById('eventLog');
+            const newEntry = document.createElement('div');
+            newEntry.className = 'feed-item';
+            newEntry.innerHTML = msg;
+            logDiv.appendChild(newEntry);
+            logDiv.scrollTop = logDiv.scrollHeight;
+            while(logDiv.children.length > 14) logDiv.removeChild(logDiv.firstChild);
+        }
+
+        function checkEndGameAfterMove(){
+            if(!hasAnyLegalMove(turn)){
+                if(isInCheck(turn)){
+                    gameActive = false;
+                    const winner = (turn === 'w') ? 'Нейро-Дракон' : 'Восходящий';
+                    addEventLog(`💀 МАТ! ${winner} одержал победу. Игра завершена.`);
+                    refreshUI();
+                } else {
+                    gameActive = false;
+                    addEventLog(`🌀 ПАТ! Ничья по взаимному блокированию измерений.`);
+                    refreshUI();
+                }
+                return true;
+            }
+            return false;
+        }
+
+        function switchTurn(){
+            turn = (turn === 'w') ? 'b' : 'w';
+            selectedRow = -1; selectedCol = -1; currentLegalMoves = [];
+            refreshUI();
+            if(!gameActive) return;
+            if(turn === 'b' && gameActive){
+                setTimeout(() => botDecision(), 300);
+            }
+        }
+
+        // Бот: агрессивный, но легальный (рандом + приоритет атаки)
+        function botDecision(){
+            if(!gameActive || turn !== 'b') return;
+            let allLegalMoves = [];
+            for(let i=0;i<8;i++){
+                for(let j=0;j<8;j++){
+                    const p = board[i][j];
+                    if(p && p === p.toLowerCase()){ // черные фигуры
+                        const moves = getLegalMoves(i,j);
+                        moves.forEach(m => allLegalMoves.push({from:{row:i, col:j}, to:m}));
+                    }
+                }
+            }
+            if(allLegalMoves.length === 0){
+                if(!hasAnyLegalMove('b')){
+                    gameActive = false;
+                    addEventLog(`⭐ Пат! Бот не может ходить, ничья.`);
+                    refreshUI();
+                }
+                return;
+            }
+            // некоторая "интеллектуальность": предпочитать взятие фигур
+            let bestMoves = allLegalMoves;
+            let captureMoves = allLegalMoves.filter(mv => board[mv.to.row][mv.to.col] !== '');
+            if(captureMoves.length > 0) bestMoves = captureMoves;
+            const randomIndex = Math.floor(Math.random() * bestMoves.length);
+            const move = bestMoves[randomIndex];
+            const targetPiece = board[move.to.row][move.to.col];
+            applyMove(move.from.row, move.from.col, move.to.row, move.to.col);
+            let notation = `🤖 Бот ${targetPiece ? 'съел ' + getSymbol(targetPiece) : 'сделал ход'}`;
+            addEventLog(notation);
+            moveCount++;
+            if(!gameActive) return;
+            if(checkEndGameAfterMove()) return;
+            turn = 'w';
+            selectedRow = -1; selectedCol = -1; currentLegalMoves = [];
+            refreshUI();
+            if(!gameActive) return;
+            if(isInCheck('w')) addEventLog(`⚠️ Ваш король под шахом! Защититесь.`);
+        }
+
+        // обработчик клика игрока
+        function onCellClickHandler(e){
+            if(!gameActive || turn !== 'w') return;
+            const row = parseInt(e.currentTarget.dataset.row);
+            const col = parseInt(e.currentTarget.dataset.col);
+            if(selectedRow !== -1){
+                if(currentLegalMoves.some(m => m.row === row && m.col === col)){
+                    // делаем ход
+                    const pieceWas = board[selectedRow][selectedCol];
+                    applyMove(selectedRow, selectedCol, row, col);
+                    addEventLog(`🧠 Вы сходили ${getSymbol(pieceWas)} → ${String.fromCharCode(97+col)}${8-row}`);
+                    selectedRow = -1; selectedCol = -1; currentLegalMoves = [];
+                    refreshUI();
+                    if(checkEndGameAfterMove()) return;
+                    turn = 'b';
+                    refreshUI();
+                    setTimeout(() => botDecision(), 280);
+                    return;
+                } else {
+                    // сброс либо выбор новой
+                    const pieceClicked = board[row][col];
+                    if(pieceClicked && pieceClicked === pieceClicked.toUpperCase()){
+                        selectedRow = row; selectedCol = col;
+                        currentLegalMoves = getLegalMoves(row,col);
+                        refreshUI();
+                    } else {
+                        selectedRow = -1; selectedCol = -1; currentLegalMoves = [];
+                        refreshUI();
+                    }
+                }
+            } else {
+                const pieceClicked = board[row][col];
+                if(pieceClicked && pieceClicked === pieceClicked.toUpperCase()){
+                    selectedRow = row; selectedCol = col;
+                    currentLegalMoves = getLegalMoves(row,col);
+                    refreshUI();
+                } else {
+                    selectedRow = -1; selectedCol = -1; currentLegalMoves = [];
+                    refreshUI();
+                }
+            }
+        }
+
+        function resetGame(){
+            initBoardState();
+            turn = 'w';
+            gameActive = true;
+            selectedRow = -1;
+            currentLegalMoves = [];
+            moveCount = 0;
+            addEventLog(`♾️ Вселенная перезапущена. Новая партия!`);
+            refreshUI();
+        }
+
+        // таймер (декоративный)
+        let minutes = 5, seconds = 0;
+        setInterval(()=>{
+            if(gameActive && !document.hidden){
+                if(seconds === 0){
+                    if(minutes > 0){ minutes--; seconds=59; }
+                } else seconds--;
+                document.getElementById('chronoClock').innerText = `${minutes.toString().padStart(2,'0')}:${seconds.toString().padStart(2,'0')}`;
+            }
+        },1000);
+
+        document.getElementById('btnReset').addEventListener('click',resetGame);
+        document.getElementById('btnSurrender').addEventListener('click',()=>{
+            if(gameActive){
+                gameActive=false;
+                addEventLog(`🏳️ Вы капитулировали. Победа ИИ.`);
+                refreshUI();
+            }
+        });
+        document.getElementById('btnOfferDraw').addEventListener('click',()=>{
+            if(gameActive){
+                gameActive=false;
+                addEventLog(`🤝 Ничья принята по обоюдному согласию.`);
+                refreshUI();
+            }
+        });
+
+        initBoardState();
+        refreshUI();
+        addEventLog(`🌀 Нейро-Дракон в режиме хаоса. Ваша очередь.`);
+    })();
+</script>
+</body>
+</html>
